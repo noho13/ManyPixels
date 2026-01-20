@@ -1,12 +1,16 @@
 package com.nhoeller.manypixels.search.domain
 
+import com.nhoeller.manypixels.core.domain.utils.Image
+import com.nhoeller.manypixels.core.domain.utils.NetworkError
+import com.nhoeller.manypixels.core.domain.utils.Result
+
 interface ImageRepository {
 
-//    suspend fun searchForRecords(
-//        query: String,
-//        resultLimit: Int = 15
-//    ): Result<List<Record>, NetworkError>
-//
+    suspend fun searchForImages(
+        query: String,
+        resultLimit: Int = 15,
+    ): Result<List<Image>, NetworkError>
+
 //    suspend fun fetchRelease(
 //        releaseUrl: String
 //    ): Result<Release, NetworkError>

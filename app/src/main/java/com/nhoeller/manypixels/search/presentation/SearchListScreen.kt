@@ -28,7 +28,7 @@ import com.nhoeller.manypixels.ui.theme.ManyPixelsTheme
 @Composable
 fun SearchListScreenRoot(
     viewModel: SearchScreenViewModel,
-    onRecordClick: (String, String?) -> Unit,
+    onImageClick: (String, String?) -> Unit,
     modifier: Modifier = Modifier.Companion,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -36,8 +36,8 @@ fun SearchListScreenRoot(
         state = state,
         action = { action ->
             when (action) {
-                is SearchScreenAction.OnRecordClicked -> {
-                    onRecordClick(
+                is SearchScreenAction.OnImageClick -> {
+                    onImageClick(
                         action.resourceUrl,
                         action.coverUrl
                     )
@@ -59,7 +59,7 @@ fun SearchScreen(
 ) {
     Surface {
         Column(
-            horizontalAlignment = Alignment.Companion.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = modifier
                 .fillMaxSize()

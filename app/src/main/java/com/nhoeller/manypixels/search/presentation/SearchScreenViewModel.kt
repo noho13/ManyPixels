@@ -2,6 +2,9 @@ package com.nhoeller.manypixels.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nhoeller.manypixels.core.domain.utils.onError
+import com.nhoeller.manypixels.core.domain.utils.onSuccess
+import com.nhoeller.manypixels.core.presentation.utils.toUiText
 import com.nhoeller.manypixels.search.domain.ImageRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -37,7 +40,7 @@ class SearchScreenViewModel(
 
     fun onAction(action: SearchScreenAction) {
         when (action) {
-            is SearchScreenAction.OnRecordClicked -> {}
+            is SearchScreenAction.OnImageClick -> {}
             is SearchScreenAction.OnSearchQueryChanged -> {
                 _state.update {
                     it.copy(searchQuery = action.query)
@@ -66,37 +69,37 @@ class SearchScreenViewModel(
 
                     query.length > 2 -> {
                         searchJob?.cancel()
-                        searchJob = searchRecords(query)
+                        searchJob = searchImages(query)
                     }
                 }
             }
             .launchIn(viewModelScope)
     }
 
-    private fun searchRecords(query: String) = viewModelScope.launch {
+    private fun searchImages(query: String) = viewModelScope.launch {
         _state.update {
             it.copy(isLoading = true)
         }
-//        dataSource.searchForRecords(query)
-//            .onSuccess { searchResult ->
-//                _state.update {
-//                    it.copy(
-//                        isLoading = false,
-//                        errorMessage = null,
-//                        searchResult = searchResult.map {
-//                            it.toRecordUi()
-//                        }
-//                    )
-//                }
-//            }
-//            .onError { error ->
-//                _state.update {
-//                    it.copy(
-//                        isLoading = false,
-//                        errorMessage = error.toUiText()
-//                    )
-//                }
-//            }
+        dataSource.searchForImages(query)
+            .onSuccess { searchResult ->
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = null,
+                        searchResult = searchResult.map {
+                            it.toString()
+                        }
+                    )
+                }
+            }
+            .onError { error ->
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.toUiText()
+                    )
+                }
+            }
     }
 }
 
