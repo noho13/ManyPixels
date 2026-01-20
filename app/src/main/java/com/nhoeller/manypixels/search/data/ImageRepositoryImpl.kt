@@ -1,5 +1,6 @@
 package com.nhoeller.manypixels.search.data
 
+import com.nhoeller.manypixels.BuildConfig
 import com.nhoeller.manypixels.core.data.networking.constructUrl
 import com.nhoeller.manypixels.core.data.networking.dto.ImageSearchResponseDto
 import com.nhoeller.manypixels.core.data.networking.safeCall
@@ -19,6 +20,8 @@ class ImageRepositoryImpl @Inject constructor(
     private val httpClient: HttpClient,
 ) : ImageRepository {
 
+    val apiKey = BuildConfig.API_KEY
+
     override suspend fun searchForImages(
         query: String,
         resultLimit: Int,
@@ -27,7 +30,7 @@ class ImageRepositoryImpl @Inject constructor(
             httpClient.get(
                 urlString = constructUrl("/search/photos"),
             ) {
-                header("Authorization", "Client-ID EwkQuvq6N-B7B8LzKTfaF1ETA4TXmgmBPJBxQw1z1Gs")
+                header("Authorization", apiKey)
                 header("Accept-Version", "1")
 
                 parameter("query", query)
