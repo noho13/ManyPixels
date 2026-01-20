@@ -37,7 +37,6 @@ android {
             name = "API_KEY",
             value = apiKey
         )
-        android.buildFeatures.buildConfig = true
     }
 
     buildTypes {
@@ -57,6 +56,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
