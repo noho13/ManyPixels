@@ -4,8 +4,9 @@ import com.nhoeller.manypixels.core.domain.utils.Image
 import com.nhoeller.manypixels.core.domain.utils.NetworkError
 import com.nhoeller.manypixels.core.domain.utils.Result
 import com.nhoeller.manypixels.search.domain.ImageRepository
+import javax.inject.Inject
 
-class ImageRepositoryImpl : ImageRepository {
+class ImageRepositoryImpl @Inject constructor() : ImageRepository {
 
     override suspend fun searchForImages(
         query: String,

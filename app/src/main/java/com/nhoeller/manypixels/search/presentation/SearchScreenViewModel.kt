@@ -6,6 +6,8 @@ import com.nhoeller.manypixels.core.domain.utils.onError
 import com.nhoeller.manypixels.core.domain.utils.onSuccess
 import com.nhoeller.manypixels.core.presentation.utils.toUiText
 import com.nhoeller.manypixels.search.domain.ImageRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import jakarta.inject.Inject
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +22,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SearchScreenViewModel(
+@HiltViewModel
+class SearchScreenViewModel @Inject constructor(
     private val dataSource: ImageRepository,
 ) : ViewModel() {
 
