@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,13 +23,14 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nhoeller.manypixels.R
+import com.nhoeller.manypixels.search.presentation.components.ImageCard
 import com.nhoeller.manypixels.search.presentation.components.SearchBar
 import com.nhoeller.manypixels.ui.theme.ManyPixelsTheme
 
 @Composable
 fun SearchListScreenRoot(
     viewModel: SearchScreenViewModel,
-    onImageClick: (String, String?) -> Unit,
+    onImageClick: (String) -> Unit,
     modifier: Modifier = Modifier.Companion,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -39,10 +41,8 @@ fun SearchListScreenRoot(
                 is SearchScreenAction.OnImageClick -> {
                     onImageClick(
                         action.resourceUrl,
-                        action.coverUrl
                     )
                 }
-
                 else -> Unit
             }
             viewModel.onAction(action)
@@ -104,19 +104,12 @@ fun SearchScreen(
                             state = rememberLazyListState(),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(state.searchResult, key = { it.id }) {
-//                                RecordItem(
-//                                    recordUi = it,
-//                                    onRecordClick = { recordUi ->
-//                                        Log.d("SearchScreen", "SearchScreen: clicked $recordUi")
-//                                        action(
-//                                            SearchScreenAction.OnRecordClicked(
-//                                                recordUi.resourceUrl,
-//                                                recordUi.imageUrl
-//                                            )
-//                                        )
-//                                    }
-//                                )
+                            items(state.searchResult, key = { it.id }) { imageListItem ->
+                                ImageCard(
+                                    image = imageListItem,
+                                    onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             }
                         }
                     }

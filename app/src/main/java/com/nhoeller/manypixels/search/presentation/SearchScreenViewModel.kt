@@ -2,11 +2,12 @@ package com.nhoeller.manypixels.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nhoeller.manypixels.core.domain.Image
 import com.nhoeller.manypixels.core.domain.utils.onError
 import com.nhoeller.manypixels.core.domain.utils.onSuccess
 import com.nhoeller.manypixels.core.presentation.utils.toUiText
 import com.nhoeller.manypixels.search.domain.ImageRepository
+import com.nhoeller.manypixels.search.presentation.model.ImageListItem
+import com.nhoeller.manypixels.search.presentation.model.toImageListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.FlowPreview
@@ -29,7 +30,7 @@ class SearchScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var searchJob: Job? = null
-    private var cachedRecords: List<Image> = emptyList()
+    private var cachedRecords: List<ImageListItem> = emptyList()
 
     private val _state = MutableStateFlow(SearchScreenState())
     val state = _state
@@ -90,7 +91,9 @@ class SearchScreenViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         errorMessage = null,
-                        searchResult = searchResult
+                        searchResult = searchResult.map {
+                            it.toImageListItem()
+                        }
                     )
                 }
             }
@@ -106,19 +109,10 @@ class SearchScreenViewModel @Inject constructor(
 }
 
 val searchResult = (1..100).map {
-    Image(
-        id = "image #it",
-        imageUrlRaw = "",
+    ImageListItem(
+        id = "$it",
         imageUrlFull = "",
         imageUrlSmall = "",
-        description = ""
+        imageDescription = "$it image"
     )
-//    RecordUi(
-//        id = it,
-//        albumType = "album",
-//        name = "record $it",
-//        imageUrl = "",
-//        releaseDate = "1976",
-//        resourceUrl = ""
-//    )
 }

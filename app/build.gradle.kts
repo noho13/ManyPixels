@@ -60,6 +60,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     implementation(libs.bundles.ktor)
+    implementation(libs.bundles.coil)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
