@@ -45,7 +45,8 @@ private fun ImageCardPreview() {
                 imageDescription = "this is a description with a very long text," +
                         "this is a description with a very long text," +
                         "this is a description with a very long text"
-            )
+            ),
+            onImageClick = {}
         )
     }
 }

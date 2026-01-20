@@ -62,6 +62,9 @@ dependencies {
     implementation(libs.bundles.ktor)
     implementation(libs.bundles.coil)
 
+    implementation(libs.navigation.runtime)
+    implementation(libs.navigation.ui)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
