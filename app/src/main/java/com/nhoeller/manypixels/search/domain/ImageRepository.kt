@@ -1,6 +1,6 @@
 package com.nhoeller.manypixels.search.domain
 
-import com.nhoeller.manypixels.core.domain.utils.Image
+import com.nhoeller.manypixels.core.domain.Image
 import com.nhoeller.manypixels.core.domain.utils.NetworkError
 import com.nhoeller.manypixels.core.domain.utils.Result
 

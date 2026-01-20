@@ -10,7 +10,7 @@ data class ImageDto(
     @SerialName("created_at") val createdAt: String,
     @SerialName("width") val width: Int,
     @SerialName("height") val height: Int,
-    @SerialName("description") val description: String,
+    @SerialName("description") val description: String? = "no description",
     @SerialName("urls") val urls: Urls,
 )
 

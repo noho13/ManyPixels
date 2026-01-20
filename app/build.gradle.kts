@@ -7,6 +7,7 @@ plugins {
 
     alias(libs.plugins.hiltAndroid)
     alias(libs.plugins.kotlinAndroidKsp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

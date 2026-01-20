@@ -2,6 +2,7 @@ package com.nhoeller.manypixels.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nhoeller.manypixels.core.domain.Image
 import com.nhoeller.manypixels.core.domain.utils.onError
 import com.nhoeller.manypixels.core.domain.utils.onSuccess
 import com.nhoeller.manypixels.core.presentation.utils.toUiText
@@ -28,7 +29,7 @@ class SearchScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var searchJob: Job? = null
-    private var cachedRecords: List<String> = emptyList()
+    private var cachedRecords: List<Image> = emptyList()
 
     private val _state = MutableStateFlow(SearchScreenState())
     val state = _state
@@ -89,9 +90,7 @@ class SearchScreenViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         errorMessage = null,
-                        searchResult = searchResult.map {
-                            it.toString()
-                        }
+                        searchResult = searchResult
                     )
                 }
             }
@@ -107,7 +106,13 @@ class SearchScreenViewModel @Inject constructor(
 }
 
 val searchResult = (1..100).map {
-    "image #it"
+    Image(
+        id = "image #it",
+        imageUrlRaw = "",
+        imageUrlFull = "",
+        imageUrlSmall = "",
+        description = ""
+    )
 //    RecordUi(
 //        id = it,
 //        albumType = "album",

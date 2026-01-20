@@ -104,7 +104,7 @@ fun SearchScreen(
                             state = rememberLazyListState(),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(state.searchResult, key = { it }) {
+                            items(state.searchResult, key = { it.id }) {
 //                                RecordItem(
 //                                    recordUi = it,
 //                                    onRecordClick = { recordUi ->
