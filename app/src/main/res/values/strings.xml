@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">ManyPixels</string>
+
+    <string name="search_label">search for pixels</string>
+    <string name="search_placeholder">Desert</string>
+    <string name="search_hint">type to search</string>
+    <string name="empty_search_result">no pixels for this search</string>
+</resources>
