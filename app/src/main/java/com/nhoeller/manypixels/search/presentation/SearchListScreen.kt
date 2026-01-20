@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,64 +56,63 @@ fun SearchScreen(
     action: (SearchScreenAction) -> Unit,
     modifier: Modifier = Modifier.Companion,
 ) {
-    Surface {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
 
-        ) {
-            SearchBar(
-                searchQuery = state.searchQuery,
-                onValueChange = { query ->
-                    action(SearchScreenAction.OnSearchQueryChanged(query))
+    ) {
+        SearchBar(
+            searchQuery = state.searchQuery,
+            onValueChange = { query ->
+                action(SearchScreenAction.OnSearchQueryChanged(query))
+            }
+        )
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            when {
+                state.errorMessage != null -> {
+                    Text(
+                        text = state.errorMessage.asString(),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
-            )
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier.Companion
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Companion.Center
-                ) {
-                    CircularProgressIndicator()
+
+                state.searchResult.isEmpty() -> {
+                    Text(
+                        text = stringResource(R.string.empty_search_result),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
                 }
-            } else {
-                when {
-                    state.errorMessage != null -> {
-                        Text(
-                            text = state.errorMessage.asString(),
-                            textAlign = TextAlign.Companion.Center,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
 
-                    state.searchResult.isEmpty() -> {
-                        Text(
-                            text = stringResource(R.string.empty_search_result),
-                            textAlign = TextAlign.Companion.Center,
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                    }
-
-                    else -> {
-                        LazyColumn(
-                            state = rememberLazyListState(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(state.searchResult, key = { it.id }) { imageListItem ->
-                                ImageCard(
-                                    image = imageListItem,
-                                    onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
+                else -> {
+                    LazyColumn(
+                        state = rememberLazyListState(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    ) {
+                        items(state.searchResult, key = { it.id }) { imageListItem ->
+                            ImageCard(
+                                image = imageListItem,
+                                onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
-
                 }
+
             }
         }
     }
