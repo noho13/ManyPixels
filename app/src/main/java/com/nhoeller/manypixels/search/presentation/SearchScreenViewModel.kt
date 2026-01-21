@@ -45,7 +45,6 @@ class SearchScreenViewModel @Inject constructor(
                 config = PagingConfig(
                     pageSize = PAGE_SIZE,
                     prefetchDistance = 0,
-//                initialLoadSize = PAGE_SIZE,
                 ),
                 pagingSourceFactory = {
                     db.getImagesDao().getImages(newQuery)
@@ -71,6 +70,7 @@ class SearchScreenViewModel @Inject constructor(
     private fun ImageEntity.toImageListItem(): ImageListItem {
         return ImageListItem(
             id = id!!,
+            originalId = originalId,
             imageUrlSmall = imageUrlSmall,
             imageUrlFull = imageUrlFull,
             imageDescription = description ?: "no description was given"
@@ -81,6 +81,7 @@ class SearchScreenViewModel @Inject constructor(
 val searchResult = (1..100).map {
     ImageListItem(
         id = it,
+        originalId = "$it",
         imageUrlFull = "",
         imageUrlSmall = "",
         imageDescription = "$it image"

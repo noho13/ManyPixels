@@ -1,55 +1,125 @@
 package com.nhoeller.manypixels.detail.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.nhoeller.manypixels.R
+import com.nhoeller.manypixels.detail.presentation.model.Tag
 
 @Composable
 fun DetailScreenRoot(
-    imageUrl: String,
+    viewModel: DetailViewModel,
+    imageId: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        viewModel.fetchDetailImage(imageId)
+    }
+    DetailScreen(
+        state = state,
         modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        SubcomposeAsyncImage(
-            model = imageUrl,
-            loading = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+    )
+}
 
-            },
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            error = {
-                Text(
-                    text = stringResource(R.string.error_loading_detail_image),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(16.dp)
-                )
-            },
-            modifier = Modifier.clip(RoundedCornerShape(16.dp))
-        )
+@Composable
+fun DetailScreen(
+    state: DetailScreenState,
+    modifier: Modifier = Modifier,
+) {
+    if (state.isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            SubcomposeAsyncImage(
+                model = state.result?.urlFull ?: error("no url given"),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                error = {
+                    Text(
+                        text = stringResource(R.string.error_loading_detail_image),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                },
+                modifier = Modifier.clip(RoundedCornerShape(16.dp))
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White.copy(alpha = 0.7f))
+                    .padding(16.dp)
+                    .align(Alignment.BottomCenter),
+                horizontalArrangement = Arrangement.Start,
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(text = state.result.userName, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    state.result.bio?.let {
+                        Text(text = it, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    ChipSection(
+                        tags = state.result.tags.take(5),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    )
+                }
+            }
+
+        }
+    }
+}
+
+@Composable
+fun ChipSection(
+    tags: List<Tag>,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement
+            .spacedBy(8.dp, alignment = Alignment.CenterHorizontally)
+    ) {
+        tags.forEach { tag ->
+            AssistChip(onClick = {}, label = { Text(text = tag.title) })
+        }
     }
 }
 

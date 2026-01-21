@@ -18,6 +18,7 @@ fun ImageDto.toImage(topic: String): Image {
 fun ImageDto.toImageEntity(topic: String, page: Int): ImageEntity {
     return ImageEntity(
         id = null,
+        originalId = id,
         imageUrlRaw = urls.raw,
         imageUrlFull = urls.full,
         imageUrlSmall = urls.small,

@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.nhoeller.manypixels.detail.presentation.DetailScreenRoot
+import com.nhoeller.manypixels.detail.presentation.DetailViewModel
 import com.nhoeller.manypixels.navigation.Detail
 import com.nhoeller.manypixels.navigation.Home
 import com.nhoeller.manypixels.search.presentation.SearchListScreenRoot
@@ -26,6 +27,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val viewModel: SearchScreenViewModel by viewModels<SearchScreenViewModel>()
+    private val detailViewModel: DetailViewModel by viewModels<DetailViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +51,8 @@ class MainActivity : ComponentActivity() {
                                 is Detail -> NavEntry(route) {
                                     DetailScreenRoot(
                                         modifier = Modifier.padding(innerPadding),
-                                        imageUrl = route.detailImageUrl
+                                        imageId = route.detailImageUrl,
+                                        viewModel = detailViewModel
                                     )
                                 }
                                 else -> NavEntry(Unit) { Text("Unknown route: $route") }

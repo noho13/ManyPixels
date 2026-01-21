@@ -20,7 +20,7 @@ fun ImageCard(
 ) {
     Card(
         modifier = modifier.size(200.dp),
-        onClick = { onImageClick(image.imageUrlFull) }
+        onClick = { onImageClick(image.originalId) }
     ) {
         AsyncImage(
             model = image.imageUrlSmall,
@@ -40,6 +40,7 @@ private fun ImageCardPreview() {
         ImageCard(
             image = ImageListItem(
                 id = 1,
+                originalId = "some Id",
                 imageUrlSmall = "",
                 imageUrlFull = "",
                 imageDescription = "this is a description with a very long text," +

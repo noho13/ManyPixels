@@ -8,6 +8,7 @@ import com.nhoeller.manypixels.core.domain.Image
 data class ImageEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int?,
+    val originalId: String,
     val imageUrlRaw: String,
     val imageUrlFull: String,
     val imageUrlSmall: String,
