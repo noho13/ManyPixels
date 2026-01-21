@@ -28,7 +28,7 @@ fun DetailScreenRoot(
             .padding(16.dp)
     ) {
         SubcomposeAsyncImage(
-            model = "sss$imageUrl",
+            model = imageUrl,
             loading = {
                 Box(
                     modifier = Modifier
