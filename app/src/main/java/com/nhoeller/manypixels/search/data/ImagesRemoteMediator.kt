@@ -6,6 +6,7 @@ import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.withTransaction
 import com.nhoeller.manypixels.BuildConfig
+import com.nhoeller.manypixels.core.data.database.ImageEntity
 import com.nhoeller.manypixels.core.data.database.ImagesDatabase
 import com.nhoeller.manypixels.core.data.database.RemoteKeyEntity
 import com.nhoeller.manypixels.core.data.networking.constructUrl
@@ -15,7 +16,7 @@ import com.nhoeller.manypixels.core.domain.Image
 import com.nhoeller.manypixels.core.domain.utils.map
 import com.nhoeller.manypixels.core.domain.utils.onError
 import com.nhoeller.manypixels.core.domain.utils.onSuccess
-import com.nhoeller.manypixels.search.data.mappers.toImage
+import com.nhoeller.manypixels.search.data.mappers.toImageEntity
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -27,39 +28,39 @@ class ImagesRemoteMediator(
     private val httpClient: HttpClient,
     private val db: ImagesDatabase,
     private val query: String,
-) : RemoteMediator<Int, Image>() {
+) : RemoteMediator<Int, ImageEntity>() {
 
     val apiKey = BuildConfig.API_KEY
     lateinit var result: MediatorResult
 
-    override suspend fun initialize(): InitializeAction {
-        val cacheTimeout = TimeUnit.MILLISECONDS.convert(1, TimeUnit.HOURS)
-
-        return if (System.currentTimeMillis() - (db.getRemoteKeysDao().getCreationTime() ?: 0) < cacheTimeout) {
-            InitializeAction.SKIP_INITIAL_REFRESH
-        } else {
-            InitializeAction.LAUNCH_INITIAL_REFRESH
-        }
-    }
+//    override suspend fun initialize(): InitializeAction {
+//        val cacheTimeout = TimeUnit.MILLISECONDS.convert(1, TimeUnit.HOURS)
+//
+//        return if (System.currentTimeMillis() - (db.getRemoteKeysDao().getCreationTime() ?: 0) < cacheTimeout) {
+//            InitializeAction.SKIP_INITIAL_REFRESH
+//        } else {
+//            InitializeAction.LAUNCH_INITIAL_REFRESH
+//        }
+//    }
 
     override suspend fun load(
         loadType: LoadType,
-        state: PagingState<Int, Image>,
+        state: PagingState<Int, ImageEntity>,
     ): MediatorResult {
         val page: Int = when (loadType) {
             LoadType.REFRESH -> {
-                val remoteKeys = getRemoteKeyClosestToCurrentPosition(state)
-                remoteKeys?.nextKey?.minus(1) ?: 1
+                1
             }
             LoadType.PREPEND -> {
-                val remoteKeys = getRemoteKeyForFirstItem(state)
-                val prevKey = remoteKeys?.prevKey
-                prevKey ?: return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
+                return MediatorResult.Success(endOfPaginationReached = true)
             }
             LoadType.APPEND -> {
-                val remoteKeys = getRemoteKeyForLastItem(state)
-                val nextKey = remoteKeys?.nextKey
-                nextKey ?: return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
+                val lastItem = state.lastItemOrNull()
+                if (lastItem == null) {
+                    1
+                } else {
+                    (lastItem.id!! / state.config.pageSize) + 1
+                }
             }
         }
 
@@ -70,34 +71,33 @@ class ImagesRemoteMediator(
                 header("Authorization", apiKey)
                 header("Accept-Version", "1")
 
+                parameter("page", page)
                 parameter("query", query)
                 parameter("per_page", 10)
             }
         }.map { response ->
-            val page = response.totalPages
-            response.results.map { it.toImage(page) }
+            response.results.map { it.toImageEntity(query) }
         }.onSuccess {
-
             db.withTransaction {
                 if (loadType == LoadType.REFRESH) {
-                    db.getRemoteKeysDao().clearRemoteKeys()
-                    db.getImagesDao().clearAllMovies()
+//                    db.getRemoteKeysDao().clearRemoteKeys()
+                    db.getImagesDao().clearAllImages()
                 }
-                val prevKey = if (page > 1) page - 1 else null
-                val nextKey = if (it.isEmpty()) null else page + 1
-                val remoteKeys = it.map { image ->
-                    RemoteKeyEntity(
-                        imageId = image.id,
-                        prevKey = prevKey,
-                        currentPage = page,
-                        nextKey = nextKey
-                    )
-                }
-
-                db.getRemoteKeysDao().insertAll(remoteKeys)
-                db.getImagesDao().insertAll(it.onEachIndexed { _, image -> image.copy(page = page) })
+//                val prevKey = if (page > 1) page - 1 else null
+//                val nextKey = if (it.isEmpty()) null else page + 1
+//                val remoteKeys = it.map { image ->
+//                    RemoteKeyEntity(
+//                        imageId = image.id!!,
+//                        prevKey = prevKey,
+//                        currentPage = page,
+//                        nextKey = nextKey,
+//                        queryTopic = query
+//                    )
+//                }
+//
+//                db.getRemoteKeysDao().insertAll(remoteKeys)
+                db.getImagesDao().insertAll(it)
             }
-
 
             result = MediatorResult.Success(endOfPaginationReached = it.isEmpty())
         }.onError {
@@ -110,7 +110,7 @@ class ImagesRemoteMediator(
     private suspend fun getRemoteKeyClosestToCurrentPosition(state: PagingState<Int, Image>): RemoteKeyEntity? {
         return state.anchorPosition?.let { position ->
             state.closestItemToPosition(position)?.id?.let { id ->
-                db.getRemoteKeysDao().getRemoteKeyByImageId(id)
+                db.getRemoteKeysDao().getRemoteKeyByImageId(id, query)
             }
         }
     }
@@ -119,7 +119,7 @@ class ImagesRemoteMediator(
         return state.pages.firstOrNull {
             it.data.isNotEmpty()
         }?.data?.firstOrNull()?.let { image ->
-            db.getRemoteKeysDao().getRemoteKeyByImageId(image.id)
+            db.getRemoteKeysDao().getRemoteKeyByImageId(image.id, query)
         }
     }
 
@@ -127,7 +127,7 @@ class ImagesRemoteMediator(
         return state.pages.lastOrNull {
             it.data.isNotEmpty()
         }?.data?.lastOrNull()?.let { image ->
-            db.getRemoteKeysDao().getRemoteKeyByImageId(image.id)
+            db.getRemoteKeysDao().getRemoteKeyByImageId(image.id, query)
         }
     }
 }

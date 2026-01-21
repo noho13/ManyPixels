@@ -6,14 +6,11 @@ import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.map
+import com.nhoeller.manypixels.core.data.database.ImageEntity
 import com.nhoeller.manypixels.core.data.database.ImagesDatabase
-import com.nhoeller.manypixels.core.domain.Image
-import com.nhoeller.manypixels.core.domain.utils.onError
-import com.nhoeller.manypixels.core.domain.utils.onSuccess
-import com.nhoeller.manypixels.core.presentation.utils.toUiText
 import com.nhoeller.manypixels.search.data.ImagesRemoteMediator
 import com.nhoeller.manypixels.search.presentation.model.ImageListItem
-import com.nhoeller.manypixels.search.presentation.model.toImageListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.ktor.client.HttpClient
 import jakarta.inject.Inject
@@ -30,9 +27,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
-const val PAGE_SIZE = 20
+const val PAGE_SIZE = 10
 
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
@@ -86,7 +82,6 @@ class SearchScreenViewModel @Inject constructor(
                     query.length > 2 -> {
 //                        searchJob?.cancel()
 //                        searchJob = searchImages(query)
-                        getImagesForTopic(query)
                     }
                 }
             }
@@ -94,22 +89,22 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     @OptIn(ExperimentalPagingApi::class)
-    fun getImagesForTopic(query: String): Flow<PagingData<Image>> =
+    fun getImagesForTopic(query: String): Flow<PagingData<ImageListItem>> =
         Pager(
             config = PagingConfig(
                 pageSize = PAGE_SIZE,
-                prefetchDistance = 10,
-                initialLoadSize = PAGE_SIZE,
+                prefetchDistance = 0,
+//                initialLoadSize = PAGE_SIZE,
             ),
             pagingSourceFactory = {
-                db.getImagesDao().getImages()
+                db.getImagesDao().getImages(query)
             },
             remoteMediator = ImagesRemoteMediator(
                 httpClient = httpClient,
                 db = db,
                 query = query
             )
-        ).flow
+        ).flow.map { pagingData -> pagingData.map { it.toImageListItem() } }
 
 //    private fun searchImages(query: String) = viewModelScope.launch {
 //        _state.update {
@@ -136,11 +131,20 @@ class SearchScreenViewModel @Inject constructor(
 //                }
 //            }
 //    }
+
+    private fun ImageEntity.toImageListItem(): ImageListItem {
+        return ImageListItem(
+            id = id!!,
+            imageUrlSmall = imageUrlSmall,
+            imageUrlFull = imageUrlFull,
+            imageDescription = description ?: "no description was given"
+        )
+    }
 }
 
 val searchResult = (1..100).map {
     ImageListItem(
-        id = "$it",
+        id = it,
         imageUrlFull = "",
         imageUrlSmall = "",
         imageDescription = "$it image"

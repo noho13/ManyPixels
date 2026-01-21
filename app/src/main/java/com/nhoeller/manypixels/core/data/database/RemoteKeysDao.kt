@@ -10,8 +10,8 @@ interface RemoteKeysDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(remoteKey: List<RemoteKeyEntity>)
 
-    @Query("Select * From remoteKeys Where image_id = :id")
-    suspend fun getRemoteKeyByImageId(id: Int): RemoteKeyEntity?
+    @Query("Select * From remoteKeys Where image_id = :id And query_topic = :topic")
+    suspend fun getRemoteKeyByImageId(id: Int, topic: String): RemoteKeyEntity?
 
     @Query("Delete From remoteKeys")
     suspend fun clearRemoteKeys()

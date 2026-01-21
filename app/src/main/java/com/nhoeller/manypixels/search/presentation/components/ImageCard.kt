@@ -39,7 +39,7 @@ private fun ImageCardPreview() {
     ManyPixelsTheme {
         ImageCard(
             image = ImageListItem(
-                id = "",
+                id = 1,
                 imageUrlSmall = "",
                 imageUrlFull = "",
                 imageDescription = "this is a description with a very long text," +

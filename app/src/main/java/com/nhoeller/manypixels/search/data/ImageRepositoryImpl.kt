@@ -37,7 +37,7 @@ class ImageRepositoryImpl @Inject constructor(
                 parameter("per_page", 10)
             }
         }.map { response ->
-            response.results.map { it.toImage() }
+            response.results.map { it.toImage(topic = query) }
         }
     }
 }

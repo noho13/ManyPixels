@@ -3,7 +3,7 @@ package com.nhoeller.manypixels.search.presentation.model
 import com.nhoeller.manypixels.core.domain.Image
 
 data class ImageListItem(
-    val id: String,
+    val id: Int,
     val imageUrlSmall: String,
     val imageUrlFull: String,
     val imageDescription: String = "no description available",

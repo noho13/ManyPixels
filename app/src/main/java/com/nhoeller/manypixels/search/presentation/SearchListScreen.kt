@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -13,17 +14,19 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.nhoeller.manypixels.R
 import com.nhoeller.manypixels.search.presentation.components.ImageCard
 import com.nhoeller.manypixels.search.presentation.components.SearchBar
+import com.nhoeller.manypixels.search.presentation.model.ImageListItem
 import com.nhoeller.manypixels.ui.theme.ManyPixelsTheme
 
 @Composable
@@ -32,9 +35,11 @@ fun SearchListScreenRoot(
     onImageClick: (String) -> Unit,
     modifier: Modifier = Modifier.Companion,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    SearchScreen(
-        state = state,
+//    val state by viewModel.state.collectAsStateWithLifecycle()
+    val images = viewModel.getImagesForTopic("Barcelona").collectAsLazyPagingItems()
+
+    SearchScreenPaging(
+        lazyPagingItems = images,
         action = { action ->
             when (action) {
                 is SearchScreenAction.OnImageClick -> {
@@ -48,6 +53,68 @@ fun SearchListScreenRoot(
         },
         modifier = modifier
     )
+
+//    SearchScreen(
+//        state = state,
+//        action = { action ->
+//            when (action) {
+//                is SearchScreenAction.OnImageClick -> {
+//                    onImageClick(
+//                        action.resourceUrl,
+//                    )
+//                }
+//                else -> Unit
+//            }
+//            viewModel.onAction(action)
+//        },
+//        modifier = modifier
+//    )
+}
+
+@Composable
+fun SearchScreenPaging(
+    lazyPagingItems: LazyPagingItems<ImageListItem>,
+    action: (SearchScreenAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+
+    LazyColumn(
+        state = rememberLazyListState(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(vertical = 8.dp)
+    ) {
+        if (lazyPagingItems.loadState.refresh == LoadState.Loading) {
+            item {
+                Text(
+                    text = "Waiting for items to load from the backend",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentWidth(Alignment.CenterHorizontally)
+                )
+            }
+        }
+
+        items(count = lazyPagingItems.itemCount) { index ->
+            val item = lazyPagingItems[index]
+            item?.let {
+                ImageCard(
+                    image = it,
+                    onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        if (lazyPagingItems.loadState.append == LoadState.Loading) {
+            item {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentWidth(Alignment.CenterHorizontally)
+                )
+            }
+        }
+    }
 }
 
 @Composable

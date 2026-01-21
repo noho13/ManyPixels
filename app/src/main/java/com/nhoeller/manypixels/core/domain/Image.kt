@@ -6,5 +6,5 @@ data class Image(
     val imageUrlFull: String,
     val imageUrlSmall: String,
     val description: String? = "no description available",
-    val page: Int
+    val topic: String,
 )

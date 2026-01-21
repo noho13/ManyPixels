@@ -5,16 +5,15 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.nhoeller.manypixels.core.domain.Image
 
 @Dao
 interface ImagesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(images: List<Image>)
+    suspend fun insertAll(images: List<ImageEntity>)
 
-    @Query("Select * From images Order By page")
-    fun getImages(): PagingSource<Int, Image>
+    @Query("Select * From images Where topic = :topic")
+    fun getImages(topic: String): PagingSource<Int, ImageEntity>
 
     @Query("Delete From images")
-    suspend fun clearAllMovies()
+    suspend fun clearAllImages()
 }

@@ -1,15 +1,27 @@
 package com.nhoeller.manypixels.search.data.mappers
 
+import com.nhoeller.manypixels.core.data.database.ImageEntity
 import com.nhoeller.manypixels.core.data.networking.dto.ImageDto
 import com.nhoeller.manypixels.core.domain.Image
 
-fun ImageDto.toImage(page: Int = 1): Image {
+fun ImageDto.toImage(topic: String): Image {
     return Image(
-        id = id.toInt(),
+        id = id.hashCode(),
         imageUrlRaw = urls.raw,
         imageUrlFull = urls.full,
         imageUrlSmall = urls.small,
         description = description,
-        page = page
+        topic = topic
+    )
+}
+
+fun ImageDto.toImageEntity(topic: String): ImageEntity {
+    return ImageEntity(
+        id = null,
+        imageUrlRaw = urls.raw,
+        imageUrlFull = urls.full,
+        imageUrlSmall = urls.small,
+        description = description,
+        topic = topic
     )
 }

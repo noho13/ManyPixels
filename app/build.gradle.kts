@@ -84,7 +84,9 @@ dependencies {
     implementation(libs.pagination.runtime)
 
     implementation(libs.room)
+    implementation(libs.room.paging)
     ksp(libs.ksp.dependency)
+
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

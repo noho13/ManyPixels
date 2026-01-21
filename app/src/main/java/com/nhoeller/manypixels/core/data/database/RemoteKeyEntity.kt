@@ -14,4 +14,6 @@ data class RemoteKeyEntity(
     val nextKey: Int?,
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "query_topic")
+    val queryTopic: String,
 )
