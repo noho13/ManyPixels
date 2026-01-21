@@ -1,6 +1,5 @@
 package com.nhoeller.manypixels.detail.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.nhoeller.manypixels.R
+import com.nhoeller.manypixels.detail.presentation.model.DetailImageUi
 import com.nhoeller.manypixels.detail.presentation.model.Tag
 
 @Composable
@@ -61,10 +60,11 @@ fun DetailScreen(
             CircularProgressIndicator()
         }
     } else {
-        Box(
+        Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SubcomposeAsyncImage(
                 model = state.result?.urlFull ?: error("no url given"),
@@ -77,32 +77,42 @@ fun DetailScreen(
                         modifier = Modifier.padding(16.dp)
                     )
                 },
-                modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .weight(1f)
             )
-            Row(
+            ImageDescription(
+                state.result,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+fun ImageDescription(
+    imageUi: DetailImageUi,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(text = imageUi.userName, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            imageUi.bio?.let {
+                Text(text = it, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+            ChipSection(
+                tags = imageUi.tags.take(5),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White.copy(alpha = 0.7f))
-                    .padding(16.dp)
-                    .align(Alignment.BottomCenter),
-                horizontalArrangement = Arrangement.Start,
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(text = state.result.userName, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    state.result.bio?.let {
-                        Text(text = it, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                    ChipSection(
-                        tags = state.result.tags.take(5),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                    )
-                }
-            }
-
+                    .padding(horizontal = 16.dp)
+            )
         }
     }
 }
