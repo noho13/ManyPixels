@@ -1,5 +1,6 @@
 package com.nhoeller.manypixels.search.data
 
+import android.util.Log
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingState
@@ -21,7 +22,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalPagingApi::class)
 class ImagesRemoteMediator(
@@ -47,6 +47,7 @@ class ImagesRemoteMediator(
         loadType: LoadType,
         state: PagingState<Int, ImageEntity>,
     ): MediatorResult {
+        Log.d("Mediator", "loadType: $loadType")
         val page: Int = when (loadType) {
             LoadType.REFRESH -> {
                 1
@@ -55,15 +56,20 @@ class ImagesRemoteMediator(
                 return MediatorResult.Success(endOfPaginationReached = true)
             }
             LoadType.APPEND -> {
-                val lastItem = state.lastItemOrNull()
+                val lastItem = state.pages.lastOrNull()
                 if (lastItem == null) {
                     1
                 } else {
-                    (lastItem.id!! / state.config.pageSize) + 1
+                    lastItem.data.lastOrNull()?.let { imageEntity ->
+                        Log.d("Mediator", "last item id: ${imageEntity.id!!}")
+                        Log.d("Mediator", "pageSize: ${state.config.pageSize}")
+                        imageEntity.page + 1
+                    } ?: return MediatorResult.Success(endOfPaginationReached = false)
                 }
             }
         }
 
+        Log.d("Mediator", "page: $page")
         safeCall<ImageSearchResponseDto> {
             httpClient.get(
                 urlString = constructUrl("/search/photos"),
@@ -76,7 +82,7 @@ class ImagesRemoteMediator(
                 parameter("per_page", 10)
             }
         }.map { response ->
-            response.results.map { it.toImageEntity(query) }
+            response.results.map { it.toImageEntity(query, page) }
         }.onSuccess {
             db.withTransaction {
                 if (loadType == LoadType.REFRESH) {

@@ -13,6 +13,7 @@ data class ImageEntity(
     val imageUrlSmall: String,
     val description: String?,
     val topic: String,
+    val page: Int,
 )
 
 

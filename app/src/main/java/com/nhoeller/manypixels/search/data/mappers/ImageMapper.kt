@@ -15,13 +15,14 @@ fun ImageDto.toImage(topic: String): Image {
     )
 }
 
-fun ImageDto.toImageEntity(topic: String): ImageEntity {
+fun ImageDto.toImageEntity(topic: String, page: Int): ImageEntity {
     return ImageEntity(
         id = null,
         imageUrlRaw = urls.raw,
         imageUrlFull = urls.full,
         imageUrlSmall = urls.small,
         description = description,
-        topic = topic
+        topic = topic,
+        page = page
     )
 }
