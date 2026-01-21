@@ -6,6 +6,7 @@ import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import androidx.paging.map
 import com.nhoeller.manypixels.core.data.database.ImageEntity
 import com.nhoeller.manypixels.core.data.database.ImagesDatabase
@@ -14,19 +15,15 @@ import com.nhoeller.manypixels.search.presentation.model.ImageListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.ktor.client.HttpClient
 import jakarta.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 
 const val PAGE_SIZE = 10
 
@@ -36,101 +33,40 @@ class SearchScreenViewModel @Inject constructor(
     private val db: ImagesDatabase,
 ) : ViewModel() {
 
-    private var searchJob: Job? = null
-    private var cachedRecords: List<ImageListItem> = emptyList()
+    private val _query = MutableStateFlow("Ortler")
+    val query = _query.asStateFlow()
 
-    private val _state = MutableStateFlow(SearchScreenState())
-    val state = _state
-        .onStart {
-            observeSearchQuery()
+    @OptIn(ExperimentalPagingApi::class, ExperimentalCoroutinesApi::class, FlowPreview::class)
+    val pagingDataFlow: Flow<PagingData<ImageListItem>> = _query
+        .debounce(500L)
+        .filter { it.length > 3 }
+        .flatMapLatest { newQuery ->
+            Pager(
+                config = PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = 0,
+//                initialLoadSize = PAGE_SIZE,
+                ),
+                pagingSourceFactory = {
+                    db.getImagesDao().getImages(newQuery)
+                },
+                remoteMediator = ImagesRemoteMediator(
+                    httpClient = httpClient,
+                    db = db,
+                    query = newQuery
+                )
+            ).flow.map { pagingData -> pagingData.map { it.toImageListItem() } }
+                .cachedIn(viewModelScope)
         }
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000L),
-            _state.value
-        )
 
     fun onAction(action: SearchScreenAction) {
         when (action) {
             is SearchScreenAction.OnImageClick -> {}
             is SearchScreenAction.OnSearchQueryChanged -> {
-                _state.update {
-                    it.copy(searchQuery = action.query)
-                }
+                _query.value = action.query
             }
         }
     }
-
-    @OptIn(FlowPreview::class)
-    private fun observeSearchQuery() {
-        state
-            .map { it.searchQuery }
-            .distinctUntilChanged()
-            .debounce(500L)
-            .onEach { query ->
-                when {
-                    query.isBlank() -> {
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                errorMessage = null,
-                                searchResult = cachedRecords
-                            )
-                        }
-                    }
-
-                    query.length > 2 -> {
-//                        searchJob?.cancel()
-//                        searchJob = searchImages(query)
-                    }
-                }
-            }
-            .launchIn(viewModelScope)
-    }
-
-    @OptIn(ExperimentalPagingApi::class)
-    fun getImagesForTopic(query: String): Flow<PagingData<ImageListItem>> =
-        Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = 0,
-//                initialLoadSize = PAGE_SIZE,
-            ),
-            pagingSourceFactory = {
-                db.getImagesDao().getImages(query)
-            },
-            remoteMediator = ImagesRemoteMediator(
-                httpClient = httpClient,
-                db = db,
-                query = query
-            )
-        ).flow.map { pagingData -> pagingData.map { it.toImageListItem() } }
-
-//    private fun searchImages(query: String) = viewModelScope.launch {
-//        _state.update {
-//            it.copy(isLoading = true)
-//        }
-//        dataSource.searchForImages(query)
-//            .onSuccess { searchResult ->
-//                _state.update {
-//                    it.copy(
-//                        isLoading = false,
-//                        errorMessage = null,
-//                        searchResult = searchResult.map {
-//                            it.toImageListItem()
-//                        }
-//                    )
-//                }
-//            }
-//            .onError { error ->
-//                _state.update {
-//                    it.copy(
-//                        isLoading = false,
-//                        errorMessage = error.toUiText()
-//                    )
-//                }
-//            }
-//    }
 
     private fun ImageEntity.toImageListItem(): ImageListItem {
         return ImageListItem(
