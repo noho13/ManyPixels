@@ -13,6 +13,8 @@ kspVersion = "2.3.4"
 ktor = "3.3.3"
 coil3 = "3.0.0-rc02"
 navVersion = "1.1.0-alpha02"
+pagination = "3.3.6"
+roomVersion = "2.7.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,6 +48,12 @@ coil-mp = { module = "io.coil-kt.coil3:coil", version.ref = "coil3" }
 
 navigation_runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navVersion"}
 navigation_ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navVersion"}
+
+pagination-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "pagination"}
+pagination-runtime = { group = "androidx.paging", name = "paging-runtime-ktx", version.ref = "pagination"}
+
+room = { group = "androidx.room", name = "room-runtime", version.ref = "roomVersion" }
+ksp-dependency = { group = "androidx.room", name = "room-compiler", version.ref = "roomVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

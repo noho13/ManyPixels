@@ -1,3 +1,4 @@
+import com.android.tools.r8.internal.im
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -78,6 +79,12 @@ dependencies {
 
     implementation(libs.navigation.runtime)
     implementation(libs.navigation.ui)
+
+    implementation(libs.pagination.compose)
+    implementation(libs.pagination.runtime)
+
+    implementation(libs.room)
+    ksp(libs.ksp.dependency)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
