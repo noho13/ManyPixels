@@ -51,22 +51,18 @@ class ImagesRemoteMediator(
         Log.d("Mediator", "loadType: $loadType")
         val page: Int = when (loadType) {
             LoadType.REFRESH -> {
-                val remoteKeys = getRemoteKeyClosestToCurrentPosition(state)
+                val remoteKeys = remoteKeyClosestToCurrentPosition(state)
                 remoteKeys?.nextKey?.minus(1) ?: UNSPLASH_STARTING_PAGE_INDEX
-//                UNSPLASH_STARTING_PAGE_INDEX
             }
             LoadType.PREPEND -> {
-                val remoteKeys = getRemoteKeyForFirstItem(state)
+                val remoteKeys = remoteKeyForFirstItem(state)
                 // If remoteKeys is null, that means the refresh result is not in the database yet.
-                val prevKey = remoteKeys?.prevKey
-                if (prevKey == null) {
-                    return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
-                }
+                val prevKey =
+                    remoteKeys?.prevKey ?: return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
                 prevKey
-//                return MediatorResult.Success(endOfPaginationReached = true)
             }
             LoadType.APPEND -> {
-                val remoteKeys = getRemoteKeyForLastItem(state)
+                val remoteKeys = remoteKeyForLastItem(state)
                 // If remoteKeys is null, that means the refresh result is not in the database yet.
                 // We can return Success with endOfPaginationReached = false because Paging
                 // will call this method again if RemoteKeys becomes non-null.
@@ -76,17 +72,6 @@ class ImagesRemoteMediator(
                     remoteKeys?.nextKey ?: return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
                 Log.d("Mediator", "nextKey: $nextKey")
                 nextKey
-
-//                val lastItem = state.pages.lastOrNull()
-//                if (lastItem == null) {
-//                    1
-//                } else {
-//                    lastItem.data.lastOrNull()?.let { imageEntity ->
-//                        Log.d("Mediator", "last item id: ${imageEntity.id!!}")
-//                        Log.d("Mediator", "pageSize: ${state.config.pageSize}")
-//                        imageEntity.page + 1
-//                    } ?: return MediatorResult.Success(endOfPaginationReached = false)
-//                }
             }
         }
 
@@ -115,28 +100,11 @@ class ImagesRemoteMediator(
                 val prevKey = if (page == UNSPLASH_STARTING_PAGE_INDEX) null else page - 1
                 val nextKey = if (endOfPaginationReached) null else page + 1
                 val keys = imageEntities.map { imageEntity ->
-                    Log.d("Mediator", "imageEntity Id when inserting: ${imageEntity.id}")
                     RemoteKeyEntity(imageId = imageEntity.id, prevKey = prevKey, nextKey = nextKey)
                 }
-                Log.d("Mediator", "prevKey: $prevKey")
-                Log.d("Mediator", "nextKey: $nextKey")
                 db.getRemoteKeysDao().insertAll(keys)
                 db.getImagesDao().insertAll(imageEntities)
 
-//                val prevKey = if (page > 1) page - 1 else null
-//                val nextKey = if (it.isEmpty()) null else page + 1
-//                val remoteKeys = it.map { image ->
-//                    RemoteKeyEntity(
-//                        imageId = image.id!!,
-//                        prevKey = prevKey,
-//                        currentPage = page,
-//                        nextKey = nextKey,
-//                        queryTopic = query
-//                    )
-//                }
-//
-//                db.getRemoteKeysDao().insertAll(remoteKeys)
-//                db.getImagesDao().insertAll(it)
             }
 
             result = MediatorResult.Success(endOfPaginationReached = endOfPaginationReached)
@@ -147,18 +115,16 @@ class ImagesRemoteMediator(
         return result
     }
 
-    private suspend fun getRemoteKeyForLastItem(state: PagingState<Int, ImageEntity>): RemoteKeyEntity? {
+    private suspend fun remoteKeyForLastItem(state: PagingState<Int, ImageEntity>): RemoteKeyEntity? {
         // Get the last page that was retrieved, that contained items.
         // From that last page, get the last item
         return state.pages.lastOrNull() { it.data.isNotEmpty() }?.data?.lastOrNull()
             ?.let { imageEntity ->
-                // Get the remote keys of the last item retrieved
-                Log.d("Mediator", "id of last imageEntity: ${imageEntity.id}")
                 db.getRemoteKeysDao().getRemoteKeyByImageId(imageEntity.id)
             }
     }
 
-    private suspend fun getRemoteKeyClosestToCurrentPosition(
+    private suspend fun remoteKeyClosestToCurrentPosition(
         state: PagingState<Int, ImageEntity>,
     ): RemoteKeyEntity? {
         // The paging library is trying to load data after the anchor position
@@ -170,7 +136,7 @@ class ImagesRemoteMediator(
         }
     }
 
-    private suspend fun getRemoteKeyForFirstItem(state: PagingState<Int, ImageEntity>): RemoteKeyEntity? {
+    private suspend fun remoteKeyForFirstItem(state: PagingState<Int, ImageEntity>): RemoteKeyEntity? {
         // Get the first page that was retrieved, that contained items.
         // From that first page, get the first item
         return state.pages.firstOrNull { it.data.isNotEmpty() }?.data?.firstOrNull()
@@ -179,28 +145,4 @@ class ImagesRemoteMediator(
                 db.getRemoteKeysDao().getRemoteKeyByImageId(imageEntity.id)
             }
     }
-
-//    private suspend fun getRemoteKeyClosestToCurrentPosition(state: PagingState<Int, Image>): RemoteKeyEntity? {
-//        return state.anchorPosition?.let { position ->
-//            state.closestItemToPosition(position)?.id?.let { id ->
-//                db.getRemoteKeysDao().getRemoteKeyByImageId(id, query)
-//            }
-//        }
-//    }
-//
-//    private suspend fun getRemoteKeyForFirstItem(state: PagingState<Int, Image>): RemoteKeyEntity? {
-//        return state.pages.firstOrNull {
-//            it.data.isNotEmpty()
-//        }?.data?.firstOrNull()?.let { image ->
-//            db.getRemoteKeysDao().getRemoteKeyByImageId(image.id, query)
-//        }
-//    }
-//
-//    private suspend fun getRemoteKeyForLastItem(state: PagingState<Int, Image>): RemoteKeyEntity? {
-//        return state.pages.lastOrNull {
-//            it.data.isNotEmpty()
-//        }?.data?.lastOrNull()?.let { image ->
-//            db.getRemoteKeysDao().getRemoteKeyByImageId(image.id, query)
-//        }
-//    }
 }
