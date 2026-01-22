@@ -115,6 +115,7 @@ class ImagesRemoteMediator(
                 val prevKey = if (page == UNSPLASH_STARTING_PAGE_INDEX) null else page - 1
                 val nextKey = if (endOfPaginationReached) null else page + 1
                 val keys = imageEntities.map { imageEntity ->
+                    Log.d("Mediator", "imageEntity Id when inserting: ${imageEntity.id}")
                     RemoteKeyEntity(imageId = imageEntity.id, prevKey = prevKey, nextKey = nextKey)
                 }
                 Log.d("Mediator", "prevKey: $prevKey")
@@ -152,6 +153,7 @@ class ImagesRemoteMediator(
         return state.pages.lastOrNull() { it.data.isNotEmpty() }?.data?.lastOrNull()
             ?.let { imageEntity ->
                 // Get the remote keys of the last item retrieved
+                Log.d("Mediator", "id of last imageEntity: ${imageEntity.id}")
                 db.getRemoteKeysDao().getRemoteKeyByImageId(imageEntity.id)
             }
     }

@@ -2,8 +2,8 @@ package com.nhoeller.manypixels.search.data.mappers
 
 import com.nhoeller.manypixels.core.data.database.ImageEntity
 import com.nhoeller.manypixels.core.data.networking.dto.ImageDto
+import com.nhoeller.manypixels.core.data.util.IdGenerator
 import com.nhoeller.manypixels.core.domain.Image
-import kotlin.random.Random
 
 fun ImageDto.toImage(topic: String): Image {
     return Image(
@@ -18,7 +18,7 @@ fun ImageDto.toImage(topic: String): Image {
 
 fun ImageDto.toImageEntity(topic: String, page: Int): ImageEntity {
     return ImageEntity(
-        id = id.hashCode(),
+        id = IdGenerator.getNextId(),
         originalId = id,
         imageUrlRaw = urls.raw,
         imageUrlFull = urls.full,
