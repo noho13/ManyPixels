@@ -10,10 +10,5 @@ data class RemoteKeyEntity(
     @ColumnInfo(name = "image_id")
     val imageId: Int,
     val prevKey: Int?,
-    val currentPage: Int,
     val nextKey: Int?,
-    @ColumnInfo(name = "created_at")
-    val createdAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(name = "query_topic")
-    val queryTopic: String,
 )

@@ -33,7 +33,7 @@ class SearchScreenViewModel @Inject constructor(
     private val db: ImagesDatabase,
 ) : ViewModel() {
 
-    private val _query = MutableStateFlow("Ortler")
+    private val _query = MutableStateFlow("Los Angeles")
     val query = _query.asStateFlow()
 
     @OptIn(ExperimentalPagingApi::class, ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -69,7 +69,7 @@ class SearchScreenViewModel @Inject constructor(
 
     private fun ImageEntity.toImageListItem(): ImageListItem {
         return ImageListItem(
-            id = id!!,
+            id = id,
             originalId = originalId,
             imageUrlSmall = imageUrlSmall,
             imageUrlFull = imageUrlFull,
