@@ -1,6 +1,5 @@
 package com.nhoeller.manypixels.search.data
 
-import android.util.Log
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingState
@@ -34,16 +33,6 @@ class ImagesRemoteMediator(
     val apiKey = BuildConfig.API_KEY
     lateinit var result: MediatorResult
 
-//    override suspend fun initialize(): InitializeAction {
-//        val cacheTimeout = TimeUnit.MILLISECONDS.convert(1, TimeUnit.HOURS)
-//
-//        return if (System.currentTimeMillis() - (db.getRemoteKeysDao().getCreationTime() ?: 0) < cacheTimeout) {
-//            InitializeAction.SKIP_INITIAL_REFRESH
-//        } else {
-//            InitializeAction.LAUNCH_INITIAL_REFRESH
-//        }
-//    }
-
     override suspend fun load(
         loadType: LoadType,
         state: PagingState<Int, ImageEntity>,
@@ -55,26 +44,18 @@ class ImagesRemoteMediator(
             }
             LoadType.PREPEND -> {
                 val remoteKeys = remoteKeyForFirstItem(state)
-                // If remoteKeys is null, that means the refresh result is not in the database yet.
                 val prevKey =
                     remoteKeys?.prevKey ?: return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
                 prevKey
             }
             LoadType.APPEND -> {
                 val remoteKeys = remoteKeyForLastItem(state)
-                // If remoteKeys is null, that means the refresh result is not in the database yet.
-                // We can return Success with endOfPaginationReached = false because Paging
-                // will call this method again if RemoteKeys becomes non-null.
-                // If remoteKeys is NOT NULL but its nextKey is null, that means we've reached
-                // the end of pagination for append.
                 val nextKey =
                     remoteKeys?.nextKey ?: return MediatorResult.Success(endOfPaginationReached = remoteKeys != null)
-                Log.d("Mediator", "nextKey: $nextKey")
                 nextKey
             }
         }
 
-        Log.d("Mediator", "page: $page")
         safeCall<ImageSearchResponseDto> {
             httpClient.get(
                 urlString = constructUrl("/search/photos"),
@@ -115,8 +96,6 @@ class ImagesRemoteMediator(
     }
 
     private suspend fun remoteKeyForLastItem(state: PagingState<Int, ImageEntity>): RemoteKeyEntity? {
-        // Get the last page that was retrieved, that contained items.
-        // From that last page, get the last item
         return state.pages.lastOrNull() { it.data.isNotEmpty() }?.data?.lastOrNull()
             ?.let { imageEntity ->
                 db.getRemoteKeysDao().getRemoteKeyByImageId(imageEntity.id)
@@ -126,8 +105,6 @@ class ImagesRemoteMediator(
     private suspend fun remoteKeyClosestToCurrentPosition(
         state: PagingState<Int, ImageEntity>,
     ): RemoteKeyEntity? {
-        // The paging library is trying to load data after the anchor position
-        // Get the item closest to the anchor position
         return state.anchorPosition?.let { position ->
             state.closestItemToPosition(position)?.id?.let { imageId ->
                 db.getRemoteKeysDao().getRemoteKeyByImageId(imageId)
@@ -136,11 +113,8 @@ class ImagesRemoteMediator(
     }
 
     private suspend fun remoteKeyForFirstItem(state: PagingState<Int, ImageEntity>): RemoteKeyEntity? {
-        // Get the first page that was retrieved, that contained items.
-        // From that first page, get the first item
         return state.pages.firstOrNull { it.data.isNotEmpty() }?.data?.firstOrNull()
             ?.let { imageEntity ->
-                // Get the remote keys of the first items retrieved
                 db.getRemoteKeysDao().getRemoteKeyByImageId(imageEntity.id)
             }
     }
