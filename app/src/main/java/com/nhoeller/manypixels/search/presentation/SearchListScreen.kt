@@ -1,6 +1,5 @@
 package com.nhoeller.manypixels.search.presentation
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,7 +27,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.nhoeller.manypixels.search.presentation.components.ImageCard
 import com.nhoeller.manypixels.search.presentation.components.SearchBar
 import com.nhoeller.manypixels.search.presentation.model.ImageListItem
-import com.nhoeller.manypixels.ui.theme.ManyPixelsTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -47,7 +45,7 @@ fun SearchListScreenRoot(
             when (action) {
                 is SearchScreenAction.OnImageClick -> {
                     onImageClick(
-                        action.resourceUrl,
+                        action.imageId,
                     )
                 }
                 else -> Unit
@@ -67,6 +65,7 @@ fun SearchScreenPaging(
     snackBarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -100,13 +99,11 @@ fun SearchScreenPaging(
             }
 
             if (lazyPagingItems.loadState.refresh is LoadState.Error || lazyPagingItems.loadState.append is LoadState.Error) {
-                Log.d("SearchScreen", "error state")
                 val error = if (lazyPagingItems.loadState.append is LoadState.Error)
                     (lazyPagingItems.loadState.append as LoadState.Error).error
                 else
                     (lazyPagingItems.loadState.refresh as LoadState.Error).error
-
-                Log.d("SearchScreen", "error is: $error")
+                keyboardController?.hide()
                 scope.launch {
                     snackBarHostState.showSnackbar(
                         message = error.message ?: error.toString(),
@@ -136,87 +133,5 @@ fun SearchScreenPaging(
                 }
             }
         }
-    }
-}
-
-//@Composable
-//fun SearchScreen(
-//    state: SearchScreenState,
-//    action: (SearchScreenAction) -> Unit,
-//    modifier: Modifier = Modifier.Companion,
-//) {
-//    Column(
-//        horizontalAlignment = Alignment.CenterHorizontally,
-//        verticalArrangement = Arrangement.spacedBy(16.dp),
-//        modifier = modifier
-//            .fillMaxSize()
-//            .padding(horizontal = 16.dp)
-//
-//    ) {
-//        SearchBar(
-//            searchQuery = state.searchQuery,
-//            onValueChange = { query ->
-//                action(SearchScreenAction.OnSearchQueryChanged(query))
-//            }
-//        )
-//        if (state.isLoading) {
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxSize(),
-//                contentAlignment = Alignment.Center
-//            ) {
-//                CircularProgressIndicator()
-//            }
-//        } else {
-//            when {
-//                state.errorMessage != null -> {
-//                    Text(
-//                        text = state.errorMessage.asString(),
-//                        textAlign = TextAlign.Center,
-//                        style = MaterialTheme.typography.headlineSmall,
-//                        color = MaterialTheme.colorScheme.error
-//                    )
-//                }
-//
-//                state.searchResult == null -> {
-//                    Text(
-//                        text = stringResource(R.string.empty_search_result),
-//                        textAlign = TextAlign.Center,
-//                        style = MaterialTheme.typography.headlineSmall,
-//                    )
-//                }
-//
-//                else -> {
-//                    LazyColumn(
-//                        state = rememberLazyListState(),
-//                        verticalArrangement = Arrangement.spacedBy(12.dp),
-//                        modifier = Modifier.padding(vertical = 8.dp)
-//                    ) {
-//                        items(state.searchResult, key = { it.id }) { imageListItem ->
-//                            ImageCard(
-//                                image = imageListItem,
-//                                onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
-//                                modifier = Modifier.fillMaxWidth()
-//                            )
-//                        }
-//                    }
-//                }
-//
-//            }
-//        }
-//    }
-//}
-
-@PreviewLightDark
-@Composable
-private fun SearchScreenPreview() {
-    ManyPixelsTheme {
-//        SearchScreen(
-//            state = SearchScreenState(
-//                searchQuery = "Yukimi",
-//                searchResult = searchResult
-//            ),
-//            action = {}
-//        )
     }
 }

@@ -59,13 +59,3 @@ class SearchScreenViewModel @Inject constructor(
         )
     }
 }
-
-val searchResult = (1..100).map {
-    ImageListItem(
-        id = it,
-        originalId = "$it",
-        imageUrlFull = "",
-        imageUrlSmall = "",
-        imageDescription = "$it image"
-    )
-}

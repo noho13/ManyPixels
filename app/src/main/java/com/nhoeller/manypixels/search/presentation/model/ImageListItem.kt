@@ -1,7 +1,5 @@
 package com.nhoeller.manypixels.search.presentation.model
 
-import com.nhoeller.manypixels.core.domain.Image
-
 data class ImageListItem(
     val id: Int,
     val originalId: String,
