@@ -17,7 +17,7 @@ suspend inline fun <reified T> responseToResult(
                 Result.Error(NetworkError.SERIALIZATION)
             }
         }
-
+        403 -> Result.Error(NetworkError.RATE_LIMIT_EXCEEDED)
         404 -> Result.Error(NetworkError.RESOURCE_NOT_AVAILABLE)
         408 -> Result.Error(NetworkError.REQUEST_TIMEOUT)
         429 -> Result.Error(NetworkError.TOO_MANY_REQUESTS)

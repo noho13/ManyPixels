@@ -1,5 +1,6 @@
 package com.nhoeller.manypixels.search.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,9 +10,12 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -21,16 +25,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.nhoeller.manypixels.core.presentation.utils.composables.Error
 import com.nhoeller.manypixels.search.presentation.components.ImageCard
 import com.nhoeller.manypixels.search.presentation.components.SearchBar
 import com.nhoeller.manypixels.search.presentation.model.ImageListItem
 import com.nhoeller.manypixels.ui.theme.ManyPixelsTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun SearchListScreenRoot(
     viewModel: SearchScreenViewModel = hiltViewModel(),
     onImageClick: (String) -> Unit,
+    snackBarHostState: SnackbarHostState,
     modifier: Modifier = Modifier.Companion,
 ) {
     val images = viewModel.pagingDataFlow.collectAsLazyPagingItems()
@@ -49,6 +54,7 @@ fun SearchListScreenRoot(
             }
             viewModel.onAction(action)
         },
+        snackBarHostState = snackBarHostState,
         modifier = modifier,
     )
 }
@@ -58,8 +64,10 @@ fun SearchScreenPaging(
     lazyPagingItems: LazyPagingItems<ImageListItem>,
     query: String,
     action: (SearchScreenAction) -> Unit,
+    snackBarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -92,13 +100,18 @@ fun SearchScreenPaging(
             }
 
             if (lazyPagingItems.loadState.refresh is LoadState.Error || lazyPagingItems.loadState.append is LoadState.Error) {
+                Log.d("SearchScreen", "error state")
                 val error = if (lazyPagingItems.loadState.append is LoadState.Error)
                     (lazyPagingItems.loadState.append as LoadState.Error).error
                 else
                     (lazyPagingItems.loadState.refresh as LoadState.Error).error
 
-                item {
-                    Error(errorMessage = error.message ?: error.toString())
+                Log.d("SearchScreen", "error is: $error")
+                scope.launch {
+                    snackBarHostState.showSnackbar(
+                        message = error.message ?: error.toString(),
+                        duration = SnackbarDuration.Long
+                    )
                 }
             }
 

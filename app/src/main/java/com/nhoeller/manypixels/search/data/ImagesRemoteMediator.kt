@@ -107,8 +107,8 @@ class ImagesRemoteMediator(
             }
 
             result = MediatorResult.Success(endOfPaginationReached = endOfPaginationReached)
-        }.onError {
-            result = MediatorResult.Error(Throwable(it.name))
+        }.onError { error ->
+            result = MediatorResult.Error(Throwable(error.name))
         }
 
         return result

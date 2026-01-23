@@ -12,6 +12,7 @@ fun NetworkError.toUiText(): UiText {
         NetworkError.SERIALIZATION -> R.string.error_serialization
         NetworkError.UNKNOWN -> R.string.error_unknown
         NetworkError.RESOURCE_NOT_AVAILABLE -> R.string.resource_not_available
+        NetworkError.RATE_LIMIT_EXCEEDED -> R.string.rate_limit_exceeded
     }
     return UiText.StringResourceId(resId)
 }

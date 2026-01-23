@@ -13,4 +13,5 @@
     <string name="error_serialization">Couldn\'t serialize or deserialize data.</string>
     <string name="resource_not_available">No further information available</string>
     <string name="error_loading_detail_image">Detail image loading failed</string>
+    <string name="rate_limit_exceeded">You have reached the limit for requests for this hour.</string>
 </resources>
