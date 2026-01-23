@@ -193,9 +193,3 @@ fun ChipSection(
         }
     }
 }
-
-private fun calculateOffset(tapOffset: Offset, size: IntSize): Offset {
-    val offsetX = (-(tapOffset.x - (size.width / 2f)) * 2f)
-        .coerceIn(-size.width / 2f, size.width / 2f)
-    return Offset(offsetX, 0f)
-}
