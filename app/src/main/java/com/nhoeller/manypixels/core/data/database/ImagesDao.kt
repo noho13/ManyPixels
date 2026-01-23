@@ -11,8 +11,8 @@ interface ImagesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(images: List<ImageEntity>)
 
-    @Query("Select * From images Where topic = :topic")
-    fun getImages(topic: String): PagingSource<Int, ImageEntity>
+    @Query("Select * From images")
+    fun getImages(): PagingSource<Int, ImageEntity>
 
     @Query("Delete From images")
     suspend fun clearAllImages()

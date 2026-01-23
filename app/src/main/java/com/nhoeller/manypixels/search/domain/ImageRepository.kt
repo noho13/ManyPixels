@@ -1,15 +1,17 @@
 package com.nhoeller.manypixels.search.domain
 
+import androidx.paging.ExperimentalPagingApi
+import androidx.paging.PagingData
 import com.nhoeller.manypixels.core.domain.Image
-import com.nhoeller.manypixels.core.domain.utils.NetworkError
-import com.nhoeller.manypixels.core.domain.utils.Result
+import kotlinx.coroutines.flow.Flow
 
 interface ImageRepository {
 
-    suspend fun searchForImages(
+    @OptIn(ExperimentalPagingApi::class)
+    fun searchForImages(
         query: String,
         resultLimit: Int = 15,
-    ): Result<List<Image>, NetworkError>
+    ): Flow<PagingData<Image>>
 
 //    suspend fun fetchRelease(
 //        releaseUrl: String
