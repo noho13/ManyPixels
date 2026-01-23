@@ -48,7 +48,6 @@ class ImagesRemoteMediator(
         loadType: LoadType,
         state: PagingState<Int, ImageEntity>,
     ): MediatorResult {
-        Log.d("Mediator", "loadType: $loadType")
         val page: Int = when (loadType) {
             LoadType.REFRESH -> {
                 val remoteKeys = remoteKeyClosestToCurrentPosition(state)
