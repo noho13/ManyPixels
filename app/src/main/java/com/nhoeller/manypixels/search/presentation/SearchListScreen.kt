@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -28,7 +29,7 @@ import com.nhoeller.manypixels.ui.theme.ManyPixelsTheme
 
 @Composable
 fun SearchListScreenRoot(
-    viewModel: SearchScreenViewModel,
+    viewModel: SearchScreenViewModel = hiltViewModel(),
     onImageClick: (String) -> Unit,
     modifier: Modifier = Modifier.Companion,
 ) {
@@ -91,8 +92,6 @@ fun SearchScreenPaging(
             }
 
             if (lazyPagingItems.loadState.refresh is LoadState.Error || lazyPagingItems.loadState.append is LoadState.Error) {
-//                val isPaginatingError =
-//                    (lazyPagingItems.loadState.append is LoadState.Error) || lazyPagingItems.itemCount > 1
                 val error = if (lazyPagingItems.loadState.append is LoadState.Error)
                     (lazyPagingItems.loadState.append as LoadState.Error).error
                 else

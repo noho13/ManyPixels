@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.nhoeller.manypixels.R
@@ -33,7 +34,7 @@ import com.nhoeller.manypixels.detail.presentation.model.Tag
 
 @Composable
 fun DetailScreenRoot(
-    viewModel: DetailViewModel,
+    viewModel: DetailViewModel = hiltViewModel(),
     imageId: String,
     modifier: Modifier = Modifier,
 ) {
@@ -80,6 +81,14 @@ fun DetailScreen(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(16.dp)
                     )
+                },
+                loading = {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 },
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
