@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.nhoeller.manypixels.core.presentation.utils.composables.Error
 import com.nhoeller.manypixels.search.presentation.components.ImageCard
 import com.nhoeller.manypixels.search.presentation.components.SearchBar
 import com.nhoeller.manypixels.search.presentation.model.ImageListItem
@@ -86,6 +87,19 @@ fun SearchScreenPaging(
                             .fillMaxWidth()
                             .wrapContentWidth(Alignment.CenterHorizontally)
                     )
+                }
+            }
+
+            if (lazyPagingItems.loadState.refresh is LoadState.Error || lazyPagingItems.loadState.append is LoadState.Error) {
+//                val isPaginatingError =
+//                    (lazyPagingItems.loadState.append is LoadState.Error) || lazyPagingItems.itemCount > 1
+                val error = if (lazyPagingItems.loadState.append is LoadState.Error)
+                    (lazyPagingItems.loadState.append as LoadState.Error).error
+                else
+                    (lazyPagingItems.loadState.refresh as LoadState.Error).error
+
+                item {
+                    Error(errorMessage = error.message ?: error.toString())
                 }
             }
 

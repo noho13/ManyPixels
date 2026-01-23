@@ -80,6 +80,7 @@ dependencies {
 
     implementation(libs.navigation.runtime)
     implementation(libs.navigation.ui)
+    implementation(libs.navigation.lifecycle)
 
     implementation(libs.pagination.compose)
     implementation(libs.pagination.runtime)

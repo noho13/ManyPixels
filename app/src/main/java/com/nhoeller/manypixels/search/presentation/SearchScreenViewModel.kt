@@ -38,8 +38,8 @@ class SearchScreenViewModel @Inject constructor(
 
     @OptIn(ExperimentalPagingApi::class, ExperimentalCoroutinesApi::class, FlowPreview::class)
     val pagingDataFlow: Flow<PagingData<ImageListItem>> = _query
+        .filter { it.length > 2 }
         .debounce(500L)
-        .filter { it.length > 3 }
         .flatMapLatest { newQuery ->
             Pager(
                 config = PagingConfig(

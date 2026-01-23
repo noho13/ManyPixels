@@ -18,12 +18,13 @@ import javax.inject.Inject
 class DetailViewModel @Inject constructor(
     private val repo: DetailRepo,
 ) : ViewModel() {
-
     private val _state = MutableStateFlow(DetailScreenState())
     val state = _state.asStateFlow()
+
     fun fetchDetailImage(imageId: String) {
         _state.update {
             it.copy(
+                errorMessage = null,
                 isLoading = true,
             )
         }
@@ -34,6 +35,7 @@ class DetailViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
+                            errorMessage = null,
                             result = result.toDetailImageUi()
                         )
                     }

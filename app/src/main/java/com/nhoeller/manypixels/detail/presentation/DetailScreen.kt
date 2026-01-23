@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.nhoeller.manypixels.R
+import com.nhoeller.manypixels.core.presentation.utils.composables.Error
 import com.nhoeller.manypixels.detail.presentation.model.DetailImageUi
 import com.nhoeller.manypixels.detail.presentation.model.Tag
 
@@ -37,13 +38,13 @@ fun DetailScreenRoot(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) {
-        viewModel.fetchDetailImage(imageId)
-    }
     DetailScreen(
         state = state,
         modifier = modifier
     )
+    LaunchedEffect(Unit) {
+        viewModel.fetchDetailImage(imageId)
+    }
 }
 
 @Composable
@@ -59,15 +60,18 @@ fun DetailScreen(
         ) {
             CircularProgressIndicator()
         }
-    } else {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+    }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        if (state.errorMessage != null) {
+            Error(errorMessage = state.errorMessage.asString())
+        } else state.result?.let { result ->
             SubcomposeAsyncImage(
-                model = state.result?.urlFull ?: error("no url given"),
+                model = result.urlFull,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 error = {
