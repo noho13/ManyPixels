@@ -1,6 +1,14 @@
 
 # ManyPixels
 
+To use the app one has to add the api key to the project in the 
+
+**local.properties** file like this:
+
+**API_KEY="Client-ID the respective key"** 
+
+and then it can be built and used. In the app the api key will be accessed via the BuildConfig object. 
+
 ## Features of this app:
 This app let's a user download images from Unsplash for a given topic.
 Then an image can be viewed in Detail on a second screen. The detail image can be zoomed and moved. By doing a double tap the image gets reset. 

@@ -105,9 +105,8 @@ fun ColumnScope.ZoomableImage(
         scale *= zoomChange
         offset += offsetChange
     }
-
     Box(
-        Modifier
+        modifier
             .graphicsLayer(
                 scaleX = scale,
                 scaleY = scale,
@@ -123,7 +122,6 @@ fun ColumnScope.ZoomableImage(
                     }
                 )
             }
-
             .weight(1f)
             .clip(RoundedCornerShape(16.dp))
     ) {
