@@ -35,3 +35,8 @@ For navigation I have used **nav3** as it is the up to date version of navigatio
 Errors are shown in the UI as a Toast on the List Screen and as a Text on the Detail Screen. This is done to show two different approaches. Because I used the paging lib 3 I had to differ from 
 my regular approach a bit. That approach is visible in the Detail Screen. 
 
+## Known issues
+I did not store images on the device as I did not have time for that. 
+
+
+
