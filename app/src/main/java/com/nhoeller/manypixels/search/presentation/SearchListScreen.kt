@@ -1,6 +1,8 @@
 package com.nhoeller.manypixels.search.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,17 +15,21 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.nhoeller.manypixels.R
 import com.nhoeller.manypixels.search.presentation.components.ImageCard
 import com.nhoeller.manypixels.search.presentation.components.SearchBar
 import com.nhoeller.manypixels.search.presentation.model.ImageListItem
@@ -67,6 +73,19 @@ fun SearchScreenPaging(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+
+    val isScrolling by remember {
+        derivedStateOf {
+            Log.d("Search", "in derivedState: ${listState.isScrollInProgress}")
+            listState.isScrollInProgress
+        }
+    }
+
+    if (isScrolling) {
+        keyboardController?.hide()
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -83,7 +102,7 @@ fun SearchScreenPaging(
         )
 
         LazyColumn(
-            state = rememberLazyListState(),
+            state = listState,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(vertical = 8.dp)
         ) {
@@ -111,17 +130,29 @@ fun SearchScreenPaging(
                     )
                 }
             }
-
-            items(count = lazyPagingItems.itemCount) { index ->
-                val item = lazyPagingItems[index]
-                item?.let {
-                    ImageCard(
-                        image = it,
-                        onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+            if (lazyPagingItems.itemCount == 0) {
+                item {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(stringResource(R.string.empty_search_result))
+                    }
+                }
+            } else {
+                items(count = lazyPagingItems.itemCount) { index ->
+                    val item = lazyPagingItems[index]
+                    item?.let {
+                        ImageCard(
+                            image = it,
+                            onImageClick = { action(SearchScreenAction.OnImageClick(it)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
+
+
 
             if (lazyPagingItems.loadState.append == LoadState.Loading) {
                 item {
