@@ -44,7 +44,8 @@ class DetailViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.toUiText()
+                            errorMessage = error.toUiText(),
+                            result = null
                         )
                     }
                 }

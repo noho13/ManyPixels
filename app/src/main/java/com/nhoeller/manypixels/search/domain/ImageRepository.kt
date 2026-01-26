@@ -12,16 +12,4 @@ interface ImageRepository {
         query: String,
         resultLimit: Int = 15,
     ): Flow<PagingData<Image>>
-
-//    suspend fun fetchRelease(
-//        releaseUrl: String
-//    ): Result<Release, NetworkError>
-//
-//    suspend fun insertRecord(record: Record)
-//
-//    suspend fun deleteRecord(recordId: String)
-//
-//    fun isRecordInFavorites(recordId: Int): Flow<Boolean>
-//
-//    fun getFavorites(): Flow<List<Record>>
 }

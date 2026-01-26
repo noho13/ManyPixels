@@ -7,12 +7,3 @@ data class ImageListItem(
     val imageUrlFull: String,
     val imageDescription: String = "no description available",
 )
-
-//fun Image.toImageListItem(): ImageListItem {
-//    return ImageListItem(
-//        id = id,
-//        imageUrlSmall = imageUrlSmall,
-//        imageUrlFull = imageUrlFull,
-//        imageDescription = description ?: "no description available",
-//    )
-//}
